@@ -65,6 +65,15 @@ def get_genres():
 def get_countries():
     return jsonify(data_loader.get_all_countries())
 
+@app.route('/api/stats')
+def get_stats():
+    return jsonify({
+        'total_movies': len(data_loader.df),
+        'total_genres': len(data_loader.get_all_genres()),
+        'total_countries': len(data_loader.get_all_countries()),
+        'avg_rating': round(data_loader.df['评分'].mean(), 2)
+    })
+
 @app.route('/api/year-range')
 def get_year_range():
     min_year, max_year = data_loader.get_year_range()

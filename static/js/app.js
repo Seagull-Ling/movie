@@ -25,6 +25,7 @@ async function initializeApp() {
         ]);
 
         populateSelects();
+        await loadMovieSelectForSimilar();
         await loadHomePage();
     } catch (error) {
         console.error('初始化失败:', error);
@@ -32,7 +33,7 @@ async function initializeApp() {
 }
 
 function populateSelects() {
-    const genreSelects = ['filter-genre', 'popular-genre', 'similar-movie-select'];
+    const genreSelects = ['filter-genre', 'popular-genre'];
     genreSelects.forEach(id => {
         const select = document.getElementById(id);
         if (select) {
@@ -153,7 +154,10 @@ function setupEventListeners() {
         });
     });
 
-    document.getElementById('btn-filter-movies').addEventListener('click', loadMovies);
+    document.getElementById('btn-filter-movies').addEventListener('click', () => {
+        currentMoviePage = 1;
+        loadMovies();
+    });
     document.getElementById('btn-get-similar').addEventListener('click', getSimilarMovies);
     document.getElementById('btn-get-preferences').addEventListener('click', getPreferenceRecommendations);
     document.getElementById('btn-get-popular').addEventListener('click', getPopularRecommendations);
@@ -212,19 +216,18 @@ function switchPage(pageName) {
 
 async function loadHomePage() {
     try {
-        const [popularMovies, qualityDist, genreStats, regionDist] = await Promise.all([
+        const [stats, popularMovies, qualityDist, genreStats, regionDist] = await Promise.all([
+            fetch(`${API_BASE}/api/stats`).then(r => r.json()),
             fetch(`${API_BASE}/api/recommend/popular?top_n=10`).then(r => r.json()),
             fetch(`${API_BASE}/api/quality/distribution`).then(r => r.json()),
             fetch(`${API_BASE}/api/trend/genre-rating-correlation`).then(r => r.json()),
             fetch(`${API_BASE}/api/culture/regional-distribution`).then(r => r.json())
         ]);
 
-        document.getElementById('stat-total-movies').textContent = regionDist.reduce((sum, r) => sum + r.电影数量, 0);
-        document.getElementById('stat-avg-rating').textContent = 
-            (regionDist.reduce((sum, r) => sum + r.平均评分 * r.电影数量, 0) / 
-             regionDist.reduce((sum, r) => sum + r.电影数量, 0)).toFixed(1);
-        document.getElementById('stat-genres').textContent = allGenres.length;
-        document.getElementById('stat-countries').textContent = allCountries.length;
+        document.getElementById('stat-total-movies').textContent = stats.total_movies;
+        document.getElementById('stat-avg-rating').textContent = stats.avg_rating;
+        document.getElementById('stat-genres').textContent = stats.total_genres;
+        document.getElementById('stat-countries').textContent = stats.total_countries;
 
         const popularHtml = popularMovies.map((movie, idx) => `
             <div class="movie-card" onclick="showMovieDetail(${idx})">
@@ -430,20 +433,28 @@ function renderPagination(totalPages, currentPage, containerId, onPageChange) {
 }
 
 async function loadMovieSelectForSimilar() {
-    const select = document.getElementById('similar-movie-select');
-    const compareSelect = document.getElementById('compare-movie-select');
-    
-    if (select.options.length <= 1) {
-        const movies = await fetch(`${API_BASE}/api/movies?per_page=1000`).then(r => r.json());
-        movies.movies.forEach((movie, idx) => {
-            const option = document.createElement('option');
-            option.value = idx;
-            option.textContent = `${movie.电影名称} (${movie.评分})`;
-            select.appendChild(option);
-            
-            const compareOption = option.cloneNode(true);
-            compareSelect.appendChild(compareOption);
-        });
+    try {
+        const select = document.getElementById('similar-movie-select');
+        const compareSelect = document.getElementById('compare-movie-select');
+        
+        if (select && select.options.length <= 1) {
+            const movies = await fetch(`${API_BASE}/api/movies?per_page=1000`).then(r => r.json());
+            if (movies && movies.movies) {
+                movies.movies.forEach((movie, idx) => {
+                    const option = document.createElement('option');
+                    option.value = idx;
+                    option.textContent = `${movie.电影名称} (${movie.评分})`;
+                    if (select) select.appendChild(option);
+                    
+                    if (compareSelect) {
+                        const compareOption = option.cloneNode(true);
+                        compareSelect.appendChild(compareOption);
+                    }
+                });
+            }
+        }
+    } catch (error) {
+        console.error('加载电影选择器失败:', error);
     }
 }
 
