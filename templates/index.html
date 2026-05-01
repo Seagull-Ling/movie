@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>电影分析系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #1a1a2e;
+            --secondary-color: #16213e;
+            --accent-color: #e94560;
+            --text-color: #eaeaea;
+        }
+        
+        body {
+            background-color: var(--primary-color);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            background-color: var(--secondary-color);
+            min-height: 100vh;
+            position: fixed;
+            width: 250px;
+            padding-top: 20px;
+        }
+        
+        .sidebar .nav-link {
+            color: var(--text-color);
+            padding: 12px 20px;
+            margin: 5px 10px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+        }
+        
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+        }
+        
+        .card {
+            background-color: var(--secondary-color);
+            border: none;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-weight: 600;
+        }
+        
+        .movie-card {
+            background: linear-gradient(135deg, rgba(233,69,96,0.1), rgba(22,33,62,0.8));
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(233,69,96,0.2);
+        }
+        
+        .movie-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 8px;
+        }
+        
+        .movie-info {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+        
+        .rating-badge {
+            background: linear-gradient(135deg, #e94560, #ff6b6b);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .quality-S { background: linear-gradient(135deg, #ffd700, #ffb700); }
+        .quality-A { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); }
+        .quality-B { background: linear-gradient(135deg, #cd7f32, #b87333); }
+        .quality-C { background: linear-gradient(135deg, #6c757d, #5a6268); }
+        .quality-D { background: linear-gradient(135deg, #dc3545, #c82333); }
+        
+        .chart-container {
+            position: relative;
+            height: 400px;
+            width: 100%;
+        }
+        
+        .filter-section {
+            background-color: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .btn-primary {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+        
+        .btn-primary:hover {
+            background-color: #c73550;
+            border-color: #c73550;
+        }
+        
+        .form-select, .form-control {
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: var(--text-color);
+        }
+        
+        .form-select:focus, .form-control:focus {
+            background-color: rgba(255,255,255,0.15);
+            border-color: var(--accent-color);
+            color: var(--text-color);
+            box-shadow: 0 0 0 0.2rem rgba(233,69,96,0.25);
+        }
+        
+        .form-select option {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .tab-content {
+            padding-top: 20px;
+        }
+        
+        .nav-tabs .nav-link {
+            color: var(--text-color);
+            border: none;
+            background: transparent;
+        }
+        
+        .nav-tabs .nav-link.active {
+            background-color: var(--secondary-color);
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--accent-color);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, var(--accent-color), #ff6b6b);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: white;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.8);
+            margin-top: 5px;
+        }
+        
+        .table {
+            color: var(--text-color);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(233,69,96,0.1);
+        }
+        
+        .badge {
+            font-size: 0.75rem;
+        }
+        
+        .movie-detail-modal .modal-content {
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+        }
+        
+        .movie-detail-modal .modal-header {
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .movie-detail-modal .modal-footer {
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .page-section {
+            display: none;
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 200px;
+        }
+        
+        .spinner-border {
+            color: var(--accent-color);
+        }
+        
+        .compare-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--accent-color);
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 4px 10px;
+            margin: 2px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            background-color: rgba(233,69,96,0.2);
+            color: var(--accent-color);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .tag:hover, .tag.selected {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .similarity-bar {
+            height: 8px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .similarity-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-color), #ff6b6b);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="text-center mb-4">
+            <h4><i class="bi bi-film me-2"></i>电影分析系统</h4>
+        </div>
+        <nav class="nav flex-column">
+            <a class="nav-link active" href="#" data-page="home">
+                <i class="bi bi-house-door"></i> 首页概览
+            </a>
+            <a class="nav-link" href="#" data-page="movies">
+                <i class="bi bi-film"></i> 电影列表
+            </a>
+            <a class="nav-link" href="#" data-page="recommendation">
+                <i class="bi bi-lightbulb"></i> 智能推荐
+            </a>
+            <a class="nav-link" href="#" data-page="quality">
+                <i class="bi bi-star"></i> 质量评价
+            </a>
+            <a class="nav-link" href="#" data-page="trends">
+                <i class="bi bi-graph-up"></i> 趋势分析
+            </a>
+            <a class="nav-link" href="#" data-page="culture">
+                <i class="bi bi-globe"></i> 跨文化分析
+            </a>
+        </nav>
+    </div>
+
+    <div class="main-content">
+        <div id="page-home" class="page-section active">
+            <h2 class="section-title"><i class="bi bi-house-door me-2"></i>首页概览</h2>
+            
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number" id="stat-total-movies">0</div>
+                        <div class="stat-label">电影总数</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #4ecdc4, #44a08d);">
+                        <div class="stat-number" id="stat-avg-rating">0</div>
+                        <div class="stat-label">平均评分</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea, #764ba2);">
+                        <div class="stat-number" id="stat-genres">0</div>
+                        <div class="stat-label">电影类型</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb, #f5576c);">
+                        <div class="stat-number" id="stat-countries">0</div>
+                        <div class="stat-label">制片地区</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-star me-2"></i>热门电影 Top 10
+                        </div>
+                        <div class="card-body" id="home-popular-movies">
+                            <div class="loading">
+                                <div class="spinner-border"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-pie-chart me-2"></i>质量等级分布
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="qualityDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-bar-chart me-2"></i>各类型平均评分
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="genreRatingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-globe me-2"></i>各地区电影数量
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="regionDistChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-movies" class="page-section">
+            <h2 class="section-title"><i class="bi bi-film me-2"></i>电影列表</h2>
+            
+            <div class="filter-section">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">类型筛选</label>
+                        <select class="form-select" id="filter-genre">
+                            <option value="">全部类型</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">地区筛选</label>
+                        <select class="form-select" id="filter-country">
+                            <option value="">全部地区</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">最低评分</label>
+                        <input type="number" class="form-control" id="filter-min-rating" min="0" max="10" step="0.1" placeholder="0">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">最高评分</label>
+                        <input type="number" class="form-control" id="filter-max-rating" min="0" max="10" step="0.1" placeholder="10">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button class="btn btn-primary w-100" id="btn-filter-movies">
+                            <i class="bi bi-search me-1"></i> 筛选
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <i class="bi bi-list me-2"></i>电影列表
+                    <span class="float-end" id="movies-total-count">共 0 条</span>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>电影名称</th>
+                                    <th>评分</th>
+                                    <th>评价人数</th>
+                                    <th>类型</th>
+                                    <th>制片地区</th>
+                                    <th>上映年份</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="movies-table-body">
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="d-flex justify-content-center mt-4">
+                        <nav id="movies-pagination">
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-recommendation" class="page-section">
+            <h2 class="section-title"><i class="bi bi-lightbulb me-2"></i>智能推荐</h2>
+            
+            <ul class="nav nav-tabs" id="recommendation-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#tab-similar">相似电影推荐</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-preferences">偏好推荐</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-popular">热门推荐</a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-similar">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <label class="form-label">选择一部电影，查看相似推荐</label>
+                                <select class="form-select" id="similar-movie-select">
+                                    <option value="">请选择电影...</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label">推荐数量</label>
+                                <select class="form-select" id="similar-count">
+                                    <option value="5">5部</option>
+                                    <option value="10" selected>10部</option>
+                                    <option value="15">15部</option>
+                                    <option value="20">20部</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-get-similar">
+                                    <i class="bi bi-search me-1"></i> 获取推荐
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="similar-results"></div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-preferences">
+                    <div class="filter-section">
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label class="form-label">选择喜欢的类型（可多选）</label>
+                                <div id="preference-genres"></div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label">偏好地区（可多选）</label>
+                                <select class="form-select" id="preference-countries" multiple size="5">
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">最低评分</label>
+                                <input type="number" class="form-control" id="preference-min-rating" value="7.0" min="0" max="10" step="0.1">
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-get-preferences">
+                                    <i class="bi bi-lightbulb me-1"></i> 生成推荐
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="preferences-results"></div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-popular">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="form-label">按类型筛选热门</label>
+                                <select class="form-select" id="popular-genre">
+                                    <option value="">全部类型</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">推荐数量</label>
+                                <select class="form-select" id="popular-count">
+                                    <option value="5">5部</option>
+                                    <option value="10" selected>10部</option>
+                                    <option value="15">15部</option>
+                                    <option value="20">20部</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-get-popular">
+                                    <i class="bi bi-fire me-1"></i> 查看热门
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="popular-results"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-quality" class="page-section">
+            <h2 class="section-title"><i class="bi bi-star me-2"></i>质量评价</h2>
+            
+            <ul class="nav nav-tabs" id="quality-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#tab-quality-list">质量排行</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-quality-compare">电影对比</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-quality-analysis">质量分析</a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-quality-list">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">类型筛选（可多选）</label>
+                                <div id="quality-filter-genres"></div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-3">
+                                <label class="form-label">最低评分</label>
+                                <input type="number" class="form-control" id="quality-min-rating" min="0" max="10" step="0.1" placeholder="0">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">最高评分</label>
+                                <input type="number" class="form-control" id="quality-max-rating" min="0" max="10" step="0.1" placeholder="10">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">排序方式</label>
+                                <select class="form-select" id="quality-sort">
+                                    <option value="综合评分">综合评分</option>
+                                    <option value="评分">原始评分</option>
+                                    <option value="评价人数">评价人数</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-filter-quality">
+                                    <i class="bi bi-filter me-1"></i> 筛选
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>排名</th>
+                                            <th>电影名称</th>
+                                            <th>原始评分</th>
+                                            <th>综合评分</th>
+                                            <th>质量等级</th>
+                                            <th>评价人数</th>
+                                            <th>类型</th>
+                                            <th>对比</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="quality-table-body">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-quality-compare">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-10">
+                                <label class="form-label">选择要对比的电影（最多5部）</label>
+                                <select class="form-select" id="compare-movie-select" multiple size="5">
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-compare-movies">
+                                    <i class="bi bi-bar-chart me-1"></i> 开始对比
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="compare-results"></div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-quality-analysis">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-pie-chart me-2"></i>质量等级分布
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="qualityPieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-graph-up me-2"></i>评分与评价人数相关性
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="ratingCorrelationChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-table me-2"></i>各类型质量统计
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>类型</th>
+                                            <th>电影数量</th>
+                                            <th>平均评分</th>
+                                            <th>平均综合评分</th>
+                                            <th>S级</th>
+                                            <th>A级</th>
+                                            <th>B级</th>
+                                            <th>C级</th>
+                                            <th>D级</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="genre-quality-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-trends" class="page-section">
+            <h2 class="section-title"><i class="bi bi-graph-up me-2"></i>趋势分析</h2>
+            
+            <ul class="nav nav-tabs" id="trends-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#tab-year-trends">年度趋势</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-genre-trends">类型趋势</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-industry">产业分析</a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-year-trends">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">起始年份</label>
+                                <select class="form-select" id="trend-start-year"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">结束年份</label>
+                                <select class="form-select" id="trend-end-year"></select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-get-year-trends">
+                                    <i class="bi bi-search me-1"></i> 查看趋势
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-bar-chart me-2"></i>电影数量变化
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="movieCountChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-graph-up me-2"></i>平均评分变化
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="avgRatingChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-genre-trends">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label class="form-label">起始年份</label>
+                                <select class="form-select" id="genre-trend-start-year"></select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">结束年份</label>
+                                <select class="form-select" id="genre-trend-end-year"></select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-get-genre-trends">
+                                    <i class="bi bi-search me-1"></i> 查看趋势
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-bar-chart me-2"></i>各类型电影数量趋势
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="height: 500px;">
+                                        <canvas id="genreTrendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-arrow-up-circle me-2"></i>类型增长分析（近5年）
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="genreGrowthChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-graph-up me-2"></i>各类型评分趋势
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="genreRatingTrendChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-industry">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-bar-chart me-2"></i>各类型平均评分
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="industryGenreRatingChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-pie-chart me-2"></i>类型与评分相关性
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="genreRatingCorrChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-person-star me-2"></i>热门演员 Top 20
+                        </div>
+                        <div class="card-body">
+                            <div class="row" id="top-actors-container">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="page-culture" class="page-section">
+            <h2 class="section-title"><i class="bi bi-globe me-2"></i>跨文化分析</h2>
+            
+            <ul class="nav nav-tabs" id="culture-tabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#tab-region-dist">地区分布</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-rating-compare">评分对比</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-style-analysis">风格分析</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#tab-region-compare">地区对比</a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-region-dist">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-pie-chart me-2"></i>各地区电影数量分布
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="regionPieChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-bar-chart me-2"></i>各地区平均评分
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="regionRatingChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-rating-compare">
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="bi bi-table me-2"></i>各地区评分详细对比
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>地区</th>
+                                            <th>电影数量</th>
+                                            <th>平均评分</th>
+                                            <th>评分中位数</th>
+                                            <th>最高评分</th>
+                                            <th>最低评分</th>
+                                            <th>平均评价人数</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="region-rating-table">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-style-analysis">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-bar-chart me-2"></i>各地区类型偏好
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container" style="height: 500px;">
+                                        <canvas id="regionGenreChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-pie-chart me-2"></i>各地区评分分布
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="ratingDistChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="bi bi-person-star me-2"></i>各地区热门演员
+                                </div>
+                                <div class="card-body" id="region-actors-container">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-region-compare">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-10">
+                                <label class="form-label">选择要对比的地区（可多选）</label>
+                                <select class="form-select" id="culture-compare-regions" multiple size="5">
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button class="btn btn-primary w-100" id="btn-culture-compare">
+                                    <i class="bi bi-bar-chart me-1"></i> 开始对比
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="culture-compare-results"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade movie-detail-modal" id="movieDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modal-movie-title">电影详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" style="filter: invert(1);"></button>
+                </div>
+                <div class="modal-body" id="modal-movie-body">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary" id="btn-find-similar">
+                        <i class="bi bi-lightbulb me-1"></i> 查找相似电影
+                    </button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
