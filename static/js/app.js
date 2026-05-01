@@ -383,7 +383,7 @@ async function loadMovies() {
                 <td><span class="rating-badge">${movie.评分}</span></td>
                 <td>${movie.评价人数?.toLocaleString() || 'N/A'}</td>
                 <td>${movie.类型 || 'N/A'}</td>
-                <td>${movie.制片国家/地区 || 'N/A'}</td>
+                <td>${movie['制片国家/地区'] || 'N/A'}</td>
                 <td>${movie.上映年份 || 'N/A'}</td>
                 <td>
                     <button class="btn btn-sm btn-primary" onclick="showMovieDetail(${(currentMoviePage - 1) * moviesPerPage + idx})">
@@ -486,7 +486,7 @@ async function getSimilarMovies() {
                                         <span class="rating-badge">${movie.评分}</span>
                                     </div>
                                     <div class="movie-info">类型: ${movie.类型 || 'N/A'}</div>
-                                    <div class="movie-info">地区: ${movie.制片国家/地区 || 'N/A'}</div>
+                                    <div class="movie-info">地区: ${movie['制片国家/地区'] || 'N/A'}</div>
                                     <div class="movie-info">评价人数: ${movie.评价人数?.toLocaleString() || 'N/A'}</div>
                                     <div class="mt-2">
                                         <div class="d-flex justify-content-between small mb-1">
@@ -537,7 +537,7 @@ async function getPreferenceRecommendations() {
                                         <span class="rating-badge">${movie.评分}</span>
                                     </div>
                                     <div class="movie-info">类型: ${movie.类型 || 'N/A'}</div>
-                                    <div class="movie-info">地区: ${movie.制片国家/地区 || 'N/A'}</div>
+                                    <div class="movie-info">地区: ${movie['制片国家/地区'] || 'N/A'}</div>
                                     <div class="movie-info">评价人数: ${movie.评价人数?.toLocaleString() || 'N/A'}</div>
                                     <div class="mt-2">
                                         <div class="d-flex justify-content-between small mb-1">
@@ -583,7 +583,7 @@ async function getPopularRecommendations() {
                                         <span class="rating-badge">${movie.评分}</span>
                                     </div>
                                     <div class="movie-info">类型: ${movie.类型 || 'N/A'}</div>
-                                    <div class="movie-info">地区: ${movie.制片国家/地区 || 'N/A'}</div>
+                                    <div class="movie-info">地区: ${movie['制片国家/地区'] || 'N/A'}</div>
                                     <div class="movie-info">评价人数: ${movie.评价人数?.toLocaleString() || 'N/A'}</div>
                                 </div>
                             </div>
@@ -1514,7 +1514,7 @@ async function showMovieDetail(idx) {
                     <p><strong>导演:</strong> ${movie.导演 || 'N/A'}</p>
                     <p><strong>编剧:</strong> ${movie.编剧 || 'N/A'}</p>
                     <p><strong>主演:</strong> ${movie.主演 || 'N/A'}</p>
-                    <p><strong>制片国家/地区:</strong> ${movie.制片国家/地区 || 'N/A'}</p>
+                    <p><strong>制片国家/地区:</strong> ${movie['制片国家/地区'] || 'N/A'}</p>
                     <p><strong>语言:</strong> ${movie.语言 || 'N/A'}</p>
                     <p><strong>上映日期:</strong> ${movie.上映日期 || 'N/A'}</p>
                     <p><strong>片长:</strong> ${movie.片长 || 'N/A'} 分钟</p>
